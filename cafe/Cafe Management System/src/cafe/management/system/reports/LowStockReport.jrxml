@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" 
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" 
+              name="LaporanStokMenipis" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    
+    <parameter name="startDate" class="java.util.Date"/>
+    <parameter name="endDate" class="java.util.Date"/>
+
+    <queryString>
+        <![CDATA[
+        SELECT id_produk, nama_produk, kategori, stok
+        FROM produk 
+        WHERE stok <= 10
+        ORDER BY stok ASC
+        ]]>
+    </queryString>
+    
+    <field name="id_produk" class="java.lang.String"/>
+    <field name="nama_produk" class="java.lang.String"/>
+    <field name="kategori" class="java.lang.String"/>
+    <field name="stok" class="java.lang.Integer"/>
+
+    <title>
+        <band height="60">
+            <staticText>
+                <reportElement x="0" y="10" width="555" height="30"/>
+                <textElement textAlignment="Center"><font size="20" isBold="true" /></textElement>
+                <text><![CDATA[LAPORAN STOK MENIPIS (<10)]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="0" y="40" width="555" height="20"/>
+                <textElement textAlignment="Center" />
+                <text><![CDATA[Segera lakukan Restock untuk item berikut:]]></text>
+            </staticText>
+        </band>
+    </title>
+    
+    <columnHeader>
+        <band height="30">
+            <rectangle><reportElement x="0" y="0" width="555" height="30" backcolor="#FF9999"/></rectangle>
+            <staticText><reportElement x="10" y="5" width="100" height="20"/><textElement><font isBold="true"/></textElement><text><![CDATA[ID Produk]]></text></staticText>
+            <staticText><reportElement x="120" y="5" width="200" height="20"/><textElement><font isBold="true"/></textElement><text><![CDATA[Nama Produk]]></text></staticText>
+            <staticText><reportElement x="330" y="5" width="100" height="20"/><textElement><font isBold="true"/></textElement><text><![CDATA[Kategori]]></text></staticText>
+            <staticText><reportElement x="440" y="5" width="100" height="20"/><textElement textAlignment="Center"><font isBold="true"/></textElement><text><![CDATA[Sisa Stok]]></text></staticText>
+        </band>
+    </columnHeader>
+    
+    <detail>
+        <band height="25">
+            <textField><reportElement x="10" y="2" width="100" height="20"/><textFieldExpression><![CDATA[$F{id_produk}]]></textFieldExpression></textField>
+            <textField><reportElement x="120" y="2" width="200" height="20"/><textFieldExpression><![CDATA[$F{nama_produk}]]></textFieldExpression></textField>
+            <textField><reportElement x="330" y="2" width="100" height="20"/><textFieldExpression><![CDATA[$F{kategori}]]></textFieldExpression></textField>
+            <textField>
+                <reportElement x="440" y="2" width="100" height="20" forecolor="#FF0000"/>
+                <textElement textAlignment="Center"><font isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$F{stok}]]></textFieldExpression>
+            </textField>
+            <line><reportElement x="0" y="24" width="555" height="1" forecolor="#EEEEEE"/></line>
+        </band>
+    </detail>
+</jasperReport>

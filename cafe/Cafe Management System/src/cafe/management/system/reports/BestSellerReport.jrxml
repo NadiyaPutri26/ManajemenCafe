@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" 
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" 
+              name="LaporanBestSeller" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    
+    <parameter name="startDate" class="java.util.Date"/>
+    <parameter name="endDate" class="java.util.Date"/>
+    
+    <queryString>
+        <![CDATA[
+        SELECT 
+            p.nama_produk, 
+            p.kategori,
+            SUM(dd.jumlah) as total_terjual
+        FROM dipesan_dalam dd
+        JOIN produk p ON dd.id_produk = p.id_produk
+        JOIN penjualan pj ON dd.id_penjualan = pj.id_penjualan
+        WHERE CAST(pj.tanggal_penjualan AS DATE) BETWEEN $P{startDate} AND $P{endDate}
+        GROUP BY p.nama_produk, p.kategori
+        ORDER BY total_terjual DESC
+        LIMIT 10
+        ]]>
+    </queryString>
+    
+    <field name="nama_produk" class="java.lang.String"/>
+    <field name="kategori" class="java.lang.String"/>
+    <field name="total_terjual" class="java.lang.Long"/>
+
+    <title>
+        <band height="60">
+            <staticText>
+                <reportElement x="0" y="10" width="555" height="30"/>
+                <textElement textAlignment="Center"><font size="20" isBold="true"/></textElement>
+                <text><![CDATA[TOP 10 BEST SELLER]]></text>
+            </staticText>
+            <textField pattern="dd MMM yyyy">
+                <reportElement x="0" y="40" width="555" height="20"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA["Periode: " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{startDate}) + " s/d " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{endDate})]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+    
+    <columnHeader>
+        <band height="30">
+            <rectangle><reportElement x="0" y="0" width="555" height="30" backcolor="#66FF66"/></rectangle>
+            <staticText><reportElement x="10" y="5" width="40" height="20"/><textElement><font isBold="true"/></textElement><text><![CDATA[Rank]]></text></staticText>
+            <staticText><reportElement x="60" y="5" width="250" height="20"/><textElement><font isBold="true"/></textElement><text><![CDATA[Nama Produk]]></text></staticText>
+            <staticText><reportElement x="320" y="5" width="100" height="20"/><textElement><font isBold="true"/></textElement><text><![CDATA[Kategori]]></text></staticText>
+            <staticText><reportElement x="430" y="5" width="115" height="20"/><textElement textAlignment="Center"><font isBold="true"/></textElement><text><![CDATA[Terjual (Pcs)]]></text></staticText>
+        </band>
+    </columnHeader>
+    
+    <detail>
+        <band height="25">
+            <textField><reportElement x="10" y="2" width="40" height="20"/><textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression></textField>
+            <textField><reportElement x="60" y="2" width="250" height="20"/><textFieldExpression><![CDATA[$F{nama_produk}]]></textFieldExpression></textField>
+            <textField><reportElement x="320" y="2" width="100" height="20"/><textFieldExpression><![CDATA[$F{kategori}]]></textFieldExpression></textField>
+            <textField><reportElement x="430" y="2" width="115" height="20"/><textElement textAlignment="Center"/><textFieldExpression><![CDATA[$F{total_terjual}]]></textFieldExpression></textField>
+            <line><reportElement x="0" y="24" width="555" height="1" forecolor="#EEEEEE"/></line>
+        </band>
+    </detail>
+</jasperReport>

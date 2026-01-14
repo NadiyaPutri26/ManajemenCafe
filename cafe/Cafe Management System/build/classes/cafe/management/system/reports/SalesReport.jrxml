@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" 
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" 
+              name="LaporanPenjualan" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    
+    <parameter name="startDate" class="java.util.Date"/>
+    <parameter name="endDate" class="java.util.Date"/>
+    
+    <queryString>
+        <![CDATA[
+        SELECT 
+            p.id_pembayaran,
+            p.tanggal_bayar,
+            k.nama_kasir,
+            jp.nama_jenis,
+            p.total_bayar
+        FROM pembayaran p
+        LEFT JOIN kasir k ON p.id_kasir = k.id_kasir
+        JOIN jenis_pembayaran jp ON p.id_jenis = jp.id_jenis
+        WHERE CAST(p.tanggal_bayar AS DATE) BETWEEN $P{startDate} AND $P{endDate}
+        ORDER BY p.tanggal_bayar DESC
+        ]]>
+    </queryString>
+    
+    <field name="id_pembayaran" class="java.lang.String"/>
+    <field name="tanggal_bayar" class="java.sql.Timestamp"/>
+    <field name="nama_kasir" class="java.lang.String"/>
+    <field name="nama_jenis" class="java.lang.String"/>
+    <field name="total_bayar" class="java.lang.Long"/>
+    
+    <variable name="grandTotal" class="java.lang.Long" calculation="Sum">
+        <variableExpression><![CDATA[$F{total_bayar}]]></variableExpression>
+    </variable>
+
+    <title>
+        <band height="60" splitType="Stretch">
+            <staticText>
+                <reportElement x="0" y="10" width="555" height="30"/>
+                <textElement textAlignment="Center">
+                    <font size="20" isBold="true"/>
+                </textElement>
+                <text><![CDATA[LAPORAN PENJUALAN KAFE]]></text>
+            </staticText>
+            <textField pattern="dd MMM yyyy">
+                <reportElement x="0" y="40" width="555" height="20"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA["Periode: " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{startDate}) + " s/d " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{endDate})]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+    
+    <columnHeader>
+        <band height="30" splitType="Stretch">
+            <rectangle>
+                <reportElement x="0" y="0" width="555" height="30" backcolor="#CCCCCC"/>
+            </rectangle>
+            <staticText>
+                <reportElement x="5" y="5" width="100" height="20"/>
+                <textElement>
+                    <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[No Transaksi]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="110" y="5" width="100" height="20"/>
+                <textElement>
+                    <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Tanggal]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="220" y="5" width="100" height="20"/>
+                <textElement>
+                    <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Kasir]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="330" y="5" width="100" height="20"/>
+                <textElement>
+                    <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Metode]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="440" y="5" width="110" height="20"/>
+                <textElement textAlignment="Right">
+                    <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Total (Rp)]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+    
+    <detail>
+        <band height="25" splitType="Stretch">
+            <textField>
+                <reportElement x="5" y="2" width="100" height="20"/>
+                <textFieldExpression><![CDATA[$F{id_pembayaran}]]></textFieldExpression>
+            </textField>
+            <textField pattern="dd/MM/yyyy HH:mm">
+                <reportElement x="110" y="2" width="100" height="20"/>
+                <textFieldExpression><![CDATA[$F{tanggal_bayar}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="220" y="2" width="100" height="20"/>
+                <textFieldExpression><![CDATA[$F{nama_kasir} == null ? "Admin" : $F{nama_kasir}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="330" y="2" width="100" height="20"/>
+                <textFieldExpression><![CDATA[$F{nama_jenis}]]></textFieldExpression>
+            </textField>
+            <textField pattern="#,##0">
+                <reportElement x="440" y="2" width="110" height="20"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[$F{total_bayar}]]></textFieldExpression>
+            </textField>
+            <line>
+                <reportElement x="0" y="24" width="555" height="1" forecolor="#EEEEEE"/>
+            </line>
+        </band>
+    </detail>
+    
+    <summary>
+        <band height="42" splitType="Stretch">
+            <line>
+                <reportElement x="0" y="5" width="555" height="1"/>
+            </line>
+            <staticText>
+                <reportElement x="300" y="10" width="100" height="20"/>
+                <textElement textAlignment="Right">
+                    <font size="12" isBold="true"/>
+                </textElement>
+                <text><![CDATA[GRAND TOTAL:]]></text>
+            </staticText>
+            <textField pattern="Rp #,##0">
+                <reportElement x="410" y="10" width="140" height="20"/>
+                <textElement textAlignment="Right">
+                    <font size="12" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$V{grandTotal}]]></textFieldExpression>
+            </textField>
+        </band>
+    </summary>
+</jasperReport>
